@@ -13,6 +13,7 @@ enum Printer {
     /// paper path is ~2.3 mm off the head's centre. Per-printer differences go in the alignment offsets.
     static let pathCenter = 209.5
     static let port: UInt16 = 9158       // CUPS sends jobs to socket://127.0.0.1:9158
+    static let apiPort: UInt16 = 9159    // local print API for extensions and scripts (LocalAPI.swift)
     static let queue = "ZJ5820_Label"
     static let queueDescription = "ZJ-5820 Label"
 }

@@ -20,7 +20,6 @@ final class Bridge: ObservableObject {
     private var notifiedWaiting = false
     private(set) var idleSince = Date()
     private var timer: Timer?
-    private var socketSource: CFRunLoopSource?
     private(set) var listening = false
 
     func start() {
@@ -32,33 +31,18 @@ final class Bridge: ObservableObject {
         tick()
     }
 
+    private var printQueueListener: LocalListener?
+    private var api: LocalAPI?
+
     private func startListening() {
-        let fd = socket(AF_INET, SOCK_STREAM, 0)
-        var yes: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, socklen_t(MemoryLayout<Int32>.size))
-        var addr = sockaddr_in()
-        addr.sin_family = sa_family_t(AF_INET); addr.sin_port = Printer.port.bigEndian
-        addr.sin_addr.s_addr = inet_addr("127.0.0.1")           // local only
-        let ok = withUnsafePointer(to: &addr) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) }
-        }
-        guard ok == 0, listen(fd, 8) == 0 else {
-            log("cannot listen on 127.0.0.1:\(Printer.port) (errno \(errno)). Is another copy running?")
+        printQueueListener = LocalListener(port: Printer.port) { [weak self] c in self?.receive(from: c) }
+        listening = printQueueListener != nil
+        if listening {
+            log("listening on 127.0.0.1:\(Printer.port) for queue \(Printer.queue); printer \(Config.printerAddress ?? "not chosen")")
+        } else {
             lastEvent = "Can't receive print jobs: port \(Printer.port) is in use"
-            Darwin.close(fd)
-            return
         }
-        var ctx = CFSocketContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(),
-                                  retain: nil, release: nil, copyDescription: nil)
-        let sock = CFSocketCreateWithNative(nil, fd, CFSocketCallBackType.acceptCallBack.rawValue, { _, _, _, data, info in
-            guard let data, let info else { return }
-            let client = data.load(as: CFSocketNativeHandle.self)
-            Unmanaged<Bridge>.fromOpaque(info).takeUnretainedValue().receive(from: client)
-        }, &ctx)
-        socketSource = CFSocketCreateRunLoopSource(nil, sock, 0)
-        CFRunLoopAddSource(CFRunLoopGetMain(), socketSource, .commonModes)
-        listening = true
-        log("listening on 127.0.0.1:\(Printer.port) for queue \(Printer.queue); printer \(Config.printerAddress ?? "not chosen")")
+        api = LocalAPI(bridge: self)
     }
 
     private func receive(from c: Int32) {

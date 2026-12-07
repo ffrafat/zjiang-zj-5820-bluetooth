@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 
 // PDF page → 203 dpi grayscale → 1-bit → TSPL.
 
@@ -147,6 +148,23 @@ func labelsFromStream(_ data: Data) -> [Label] {
     }
     if starts.isEmpty { log("no PDF data in job (\(data.count) bytes)") }
     return labels
+}
+
+/// A label from an image (PNG, JPEG …), one image pixel per printer dot (203 dpi):
+/// a 406 × 203 pixel image is a 2 × 1 in label. Transparent areas print white.
+func labelFromImage(_ data: Data) -> Label? {
+    guard let src = CGImageSourceCreateWithData(data as CFData, nil),
+          let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return nil }
+    let w = img.width, h = img.height
+    guard w > 0, h > 0, w <= 2000, h <= 12000 else { return nil }
+    var buf = [UInt8](repeating: 255, count: w * h)
+    buf.withUnsafeMutableBytes { raw in
+        let ctx = CGContext(data: raw.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
+        ctx.setFillColor(gray: 1, alpha: 1); ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+    }
+    return Label(w: w, h: h, wmm: Double(w) / Printer.dpi * 25.4, hmm: Double(h) / Printer.dpi * 25.4, gray: buf)
 }
 
 /// Preview PNG of exactly what would print (used by `ZJLabel --render`).

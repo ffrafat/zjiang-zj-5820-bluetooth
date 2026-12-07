@@ -18,6 +18,7 @@ Part of the [ZJ-5820 Bluetooth project](../README.md): protocol notes, hardware 
 - 18 label sizes (2×1 in, 2×3 in shipping, 50×30 mm …), 58 mm continuous roll, and custom sizes.
 - If the printer is off, asleep or connected to your phone, the label is **held and printed automatically** once it's reachable (for up to 30 minutes).
 - Delivery check: after each label the app asks the printer for its status, and resends if the printer didn't answer.
+- [Print API](#print-api-for-scripts-and-browser-extensions): scripts and browser extensions can print a PNG or PDF label without the print dialog.
 
 ## Install
 
@@ -64,6 +65,22 @@ Defaults for label size, darkness, speed, paper and image mode are on ZJLabel's 
 ### Alignment
 
 The paper path on the ZJ-5820 is about 2.2 mm off the centre of the print head; ZJLabel corrects for that. If your labels still print off-centre, open ZJLabel's **Alignment** page, print the alignment label and move it in 0.25 mm steps until the frame is centred. That correction applies to every print.
+
+## Print API (for scripts and browser extensions)
+
+ZJLabel also takes labels straight from other programs, with no print dialog, at `http://127.0.0.1:9159` (local only):
+
+```bash
+curl --data-binary @label.png "http://127.0.0.1:9159/print?image=Text&copies=1"
+```
+
+```bash
+curl http://127.0.0.1:9159/status
+```
+
+- **POST /print**: the body is a PNG or JPEG (one pixel per printer dot: 406 × 203 pixels = 2 × 1 in) or a PDF (page size = label size). Options in the query: `copies`, `darkness` (0–15), `speed` (1–6), `image` (`Auto`, `Text`, `Photo`), `invert`. Anything not given uses the Print Defaults page.
+- **GET /status**: whether a printer is set up, and whether ZJLabel is idle, printing or waiting for the printer.
+- Web pages can't use it: requests from a website are refused. Browser extensions and local programs can.
 
 ## Limits
 
