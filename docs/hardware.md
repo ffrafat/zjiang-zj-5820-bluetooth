@@ -6,9 +6,16 @@ What we know about the printer: the maker's official specifications, and what we
 
 The ZJ-5820 is made by **Shenzhen Zijiang Electronics Co., Ltd.** (brand **Zjiang**) and is resold under many other brand names, often without "Zjiang" anywhere on the box. Official product page: **[zjiang.com: ZJ-5820 Portable Bluetooth Thermal Label Printer](http://www.zjiang.com/en/init.php/product/index?id=81)** (photos there).
 
+<p align="center">
+  <img src="images/zj-5820.jpg" width="300" alt="Zjiang ZJ-5820 thermal label printer, angled view">
+  <img src="images/zj-5820-top.jpg" width="300" alt="Zjiang ZJ-5820 from the top, lid open">
+  <br><sub>Photos: <a href="http://www.zjiang.com/en/init.php/product/index?id=81">Zjiang official product page</a></sub>
+</p>
+
 It is probably the same printer if:
 
-- It's a small, dark grey box with a glossy dark lid on top, the paper slot and tear bar across the middle, and **two round buttons** on the front panel.
+- It's a small, dark grey box with a black lid, the paper slot and tear bar across the middle, and **two round buttons** next to it: paper feed and power, with two small indicator lights.
+- It has a **USB-C** port on the side.
 - It takes 58 mm (2 in) labels or receipt rolls, up to 50 mm roll diameter, and charges over USB (5 V).
 - It shows up in Bluetooth as **`BlueTooth Printer`**.
 - The seller calls it a "58 mm Bluetooth thermal label printer", "2 inch label printer" or "dual mode receipt and label printer", with model number **ZJ-5820** or **5820** in the listing or on the label underneath.
@@ -53,7 +60,7 @@ Where our tests differ from this:
 | Type | Direct thermal, 58 mm paper (labels or continuous roll) |
 | Resolution | 203 dpi (8 dots per mm) |
 | Print head | 384 dots = 48 mm wide |
-| Connections | USB, Bluetooth Classic (serial port profile) |
+| Connections | USB-C, Bluetooth Classic (serial port profile) |
 | Bluetooth name | `BlueTooth Printer` (exact spelling, capital T) |
 | Bluetooth class | Major class Imaging, minor class Printer |
 | Command language | TSPL. ESC/POS is ignored in the mode our unit is in. See [protocol.md](protocol.md) |

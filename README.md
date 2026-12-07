@@ -19,7 +19,9 @@ The **Zjiang ZJ-5820** is a cheap 58 mm Bluetooth thermal label printer, sold wi
 
 ### Which printer is this?
 
-The **ZJ-5820** by Shenzhen Zijiang Electronics (brand Zjiang): a small dark-grey 58 mm (2 in) Bluetooth + USB thermal printer for labels and receipts, with two round buttons on the front, which shows up in Bluetooth as `BlueTooth Printer`. It's resold under many brand names. **[Official product page and photos](http://www.zjiang.com/en/init.php/product/index?id=81)** · [How to tell if yours is one](docs/hardware.md#is-this-your-printer).
+<p align="center"><img src="docs/images/zj-5820.jpg" width="320" alt="Zjiang ZJ-5820 58 mm Bluetooth thermal label printer"><br><sub>Zjiang ZJ-5820. Photo: <a href="http://www.zjiang.com/en/init.php/product/index?id=81">Zjiang</a></sub></p>
+
+The **ZJ-5820** by Shenzhen Zijiang Electronics (brand Zjiang): a small dark-grey 58 mm (2 in) Bluetooth + USB thermal printer for labels and receipts, with a feed and a power button on top and a USB-C port on the side, which shows up in Bluetooth as `BlueTooth Printer`. It's resold under many brand names. **[Official product page and photos](http://www.zjiang.com/en/init.php/product/index?id=81)** · [How to tell if yours is one](docs/hardware.md#is-this-your-printer).
 
 ## Print from your Mac over Bluetooth
 
