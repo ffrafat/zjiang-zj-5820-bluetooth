@@ -37,7 +37,7 @@ final class SettingsModel: ObservableObject {
         loading = true
         defer { loading = wasLoading }
         permission = bluetoothPermission
-        devices = pairedDevices()
+        devices = pairedDevices().filter(\.looksLikePrinter)      // keyboards, headsets etc. are left out
         if let s = selected, !devices.contains(where: { $0.address == s }) {
             devices.append(PairedDevice(address: s, name: Config.printerName ?? s, looksLikePrinter: true))
         }
@@ -222,7 +222,18 @@ private struct PrinterPage: View {
             Section {
                 if m.devices.isEmpty {
                     LabeledContent("Bluetooth printer") {
-                        Button("Bluetooth Settings…") { openURL("x-apple.systempreferences:com.apple.BluetoothSettings") }
+                        HStack(spacing: 8) {
+                            Button("Bluetooth Settings…") { openURL("x-apple.systempreferences:com.apple.BluetoothSettings") }
+                            Check(ok: false)
+                        }
+                    }
+                } else if m.devices.count == 1 {
+                    // One paired printer: nothing to choose, just show it.
+                    LabeledContent("Bluetooth printer") {
+                        HStack(spacing: 8) {
+                            Text(m.printerName)
+                            Check(ok: true)
+                        }
                     }
                 } else {
                     Picker("Bluetooth printer", selection: $m.selected) {

@@ -34,7 +34,7 @@ struct PairedDevice: Hashable, Identifiable {
     var id: String { address }
 }
 
-/// Paired Bluetooth devices, likely printers first (device class "Imaging", or a printer-like name).
+/// Paired Bluetooth devices; looksLikePrinter marks printers (device class "Imaging", or a printer-like name).
 func pairedDevices() -> [PairedDevice] {
     let devs = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice]) ?? []
     return devs.compactMap { d in
