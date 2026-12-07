@@ -3,7 +3,7 @@ import Foundation
 /// Fixed facts about the printer and the app's saved settings (UserDefaults).
 /// The project's home: the ZJ-5820 knowledge hub this driver is part of.
 enum Project {
-    static let url = "https://github.com/ffrafat/zjiang-zj5820-bluetooth"
+    static let url = "https://github.com/ffrafat/zjiang-zj-5820-bluetooth"
 }
 
 enum Printer {

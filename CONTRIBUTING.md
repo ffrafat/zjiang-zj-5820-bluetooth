@@ -4,7 +4,7 @@ This project wants to be the place people find when they're stuck with a ZJ-5820
 
 ## Report your printer
 
-[Open a printer report](https://github.com/ffrafat/zjiang-zj5820-bluetooth/issues/new?template=printer-report.yml). Useful even if everything just worked:
+[Open a printer report](https://github.com/ffrafat/zjiang-zj-5820-bluetooth/issues/new?template=printer-report.yml). Useful even if everything just worked:
 
 - The name on the case and on the box, and where you bought it (the same printer is often sold under other names)
 - The Bluetooth name it shows (`BlueTooth Printer`?)
@@ -13,7 +13,7 @@ This project wants to be the place people find when they're stuck with a ZJ-5820
 
 ## Ask or answer questions
 
-Use [Discussions](https://github.com/ffrafat/zjiang-zj5820-bluetooth/discussions) for questions and ideas, and [Issues](https://github.com/ffrafat/zjiang-zj5820-bluetooth/issues) for bugs and printer reports.
+Use [Discussions](https://github.com/ffrafat/zjiang-zj-5820-bluetooth/discussions) for questions and ideas, and [Issues](https://github.com/ffrafat/zjiang-zj-5820-bluetooth/issues) for bugs and printer reports.
 
 Open questions we'd love answers to are marked *unknown* in [docs/hardware.md](docs/hardware.md) and [docs/protocol.md](docs/protocol.md).
 

@@ -21,7 +21,7 @@ Part of the [ZJ-5820 Bluetooth project](../README.md): protocol notes, hardware 
 
 ## Install
 
-1. Download `ZJLabel-x.y.z.zip` from [Releases](https://github.com/ffrafat/zjiang-zj5820-bluetooth/releases), unzip it and move **ZJLabel.app** to Applications.
+1. Download `ZJLabel-x.y.z.zip` from [Releases](https://github.com/ffrafat/zjiang-zj-5820-bluetooth/releases), unzip it and move **ZJLabel.app** to Applications.
 2. Open it. The app isn't notarized by Apple, so macOS blocks the first launch:
    open **System Settings → Privacy & Security**, scroll down and click **Open Anyway** next to ZJLabel.
 3. When asked, **allow Bluetooth** access.
@@ -36,8 +36,8 @@ After that you can close the window. ZJLabel keeps running in the background wit
 Requires Xcode 26 or later (for the Liquid Glass icon) on macOS 13 or later.
 
 ```bash
-git clone https://github.com/ffrafat/zjiang-zj5820-bluetooth.git
-cd zjiang-zj5820-bluetooth/macos
+git clone https://github.com/ffrafat/zjiang-zj-5820-bluetooth.git
+cd zjiang-zj-5820-bluetooth/macos
 ./build-app.sh
 open dist
 ```
