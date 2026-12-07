@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Resources/ZJ5820-Label.ppd: label sizes for the 58 mm ZJ-5820 plus print-dialog options.
+"""Generate macos/Resources/ZJ5820-Label.ppd: label sizes for the 58 mm ZJ-5820 plus print-dialog options.
 
 The app reads the same option keywords from each job (Sources/ZJLabel/Render.swift, struct Options),
 so keep the defaults here and there in sync. Run from the repo root: python3 tools/gen_ppd.py
@@ -103,4 +103,4 @@ L += pick('ZJOffsetY', 'Fine-tune Vertical (+ = down)', 'p0_0', offs)
 L += ['', '*DefaultFont: Courier', '*Font Courier: Standard "(002.004S)" Standard ROM',
       '*Font Helvetica: Standard "(001.006S)" Standard ROM', '']
 
-open(sys.argv[1] if len(sys.argv) > 1 else 'Resources/ZJ5820-Label.ppd', 'w', encoding='latin-1').write('\n'.join(L))
+open(sys.argv[1] if len(sys.argv) > 1 else 'macos/Resources/ZJ5820-Label.ppd', 'w', encoding='latin-1').write('\n'.join(L))

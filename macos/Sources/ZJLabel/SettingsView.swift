@@ -405,7 +405,7 @@ private struct AboutPage: View {
 
             Section {
                 LabeledContent("Log file") { Button("Show Log") { NSWorkspace.shared.open(logURL) } }
-                LabeledContent("Source code") { Button("Open on GitHub") { openURL("https://github.com/ffrafat/ZJLabel") } }
+                LabeledContent("Source code") { Button("Open on GitHub") { openURL(Project.url) } }
                 LabeledContent("Background app") { Button("Quit ZJLabel") { NSApp.terminate(nil) } }
             } footer: {
                 Text("You can close this window: ZJLabel keeps running with no window or icon and opens by itself at login. If you quit it, labels wait in the print queue until it runs again.\n\nOpen source, MIT license. Not affiliated with or endorsed by Zjiang.")

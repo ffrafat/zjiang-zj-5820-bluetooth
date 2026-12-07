@@ -1,0 +1,34 @@
+name: Bug report
+description: Something in this repository doesn't work as described.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      options:
+        - Mac driver (ZJLabel)
+        - Python example
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Computer and system
+      placeholder: MacBook Pro M1, macOS 15.6
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: "Mac driver: ZJLabel → About → Show Log. Paste the lines around the problem (remove your printer's address)."
+      render: text

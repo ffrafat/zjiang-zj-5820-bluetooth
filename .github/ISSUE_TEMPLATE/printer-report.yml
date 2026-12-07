@@ -1,0 +1,43 @@
+name: Printer report
+description: Tell us about your printer and what worked (or didn't). Helps everyone with the same printer.
+title: "Printer report: "
+labels: ["printer report"]
+body:
+  - type: input
+    id: model
+    attributes:
+      label: Printer name and model
+      description: As printed on the case and the box. Other brand names it's sold under are very useful.
+      placeholder: Zjiang ZJ-5820
+    validations:
+      required: true
+  - type: input
+    id: btname
+    attributes:
+      label: Bluetooth name
+      placeholder: BlueTooth Printer
+  - type: input
+    id: system
+    attributes:
+      label: Computer and system
+      placeholder: MacBook Air M4, macOS 26.2 / Ubuntu 24.04 / Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: tool
+    attributes:
+      label: What did you use?
+      options:
+        - Mac driver (ZJLabel)
+        - Python example
+        - My own code
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened?
+      description: Label size and paper, what printed (photos help), anything odd. Keep MAC addresses and personal data out.
+    validations:
+      required: true
