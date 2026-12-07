@@ -69,27 +69,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func openSettings() {
         settings.refresh()
         if settingsWindow == nil {
-            // Native split view: on macOS 26 its sidebar is the floating Liquid Glass sidebar.
-            let split = NSSplitViewController()
-            let sidebar = NSSplitViewItem(sidebarWithViewController: NSHostingController(rootView: SidebarView(m: settings)))
-            sidebar.minimumThickness = 200; sidebar.maximumThickness = 240; sidebar.canCollapse = false
-            let detail = NSSplitViewItem(viewController: NSHostingController(rootView: SettingsView(m: settings)))
-            detail.minimumThickness = 560
-            split.addSplitViewItem(sidebar); split.addSplitViewItem(detail)
-
-            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 840, height: 640),
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 580),
                              styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
+            // Native split view: on macOS 26 its sidebar is the floating Liquid Glass sidebar.
+            let split = NSSplitViewController()
+            let side = NSHostingController(rootView: SidebarView(m: settings))
+            side.sizingOptions = []
+            let sidebar = NSSplitViewItem(sidebarWithViewController: side)
+            sidebar.minimumThickness = 200; sidebar.maximumThickness = 260; sidebar.canCollapse = false
+            let page = NSHostingController(rootView: DetailView(m: settings))
+            page.sizingOptions = []
+            if #available(macOS 14.0, *) { page.sceneBridgingOptions = [.toolbars, .title] }   // page buttons → window toolbar
+            let detail = NSSplitViewItem(viewController: page)
+            detail.minimumThickness = 460
+            split.addSplitViewItem(sidebar); split.addSplitViewItem(detail)
             w.contentViewController = split
             w.toolbar = NSToolbar(identifier: "main")
             w.toolbarStyle = .unified
             w.title = settings.pane.rawValue
-            w.setContentSize(NSSize(width: 840, height: 640))
-            w.minSize = NSSize(width: 780, height: 480)
+            w.setContentSize(NSSize(width: 760, height: 580))
+            w.minSize = NSSize(width: 680, height: 460)
             w.isReleasedWhenClosed = false
             w.delegate = self
             w.center()
-            paneWatch = settings.$pane.sink { [weak w] p in w?.title = p.rawValue }   // title follows the page
+            if #unavailable(macOS 14.0) {                        // newer systems take the title from the page
+                paneWatch = settings.$pane.sink { [weak w] p in w?.title = p.rawValue }
+            }
             settingsWindow = w
         }
         NSApp.setActivationPolicy(.regular)          // Dock icon only while the window is open

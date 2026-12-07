@@ -76,6 +76,12 @@ final class SettingsModel: ObservableObject {
             : "All set. Choose “\(Printer.queueDescription)” when you press ⌘P. You can close this window."
     }
 
+    func setStartsAtLogin(_ on: Bool) {
+        if on { if let err = LoginItem.enable() { message = "Couldn't turn on Open at Login: \(err)" } }
+        else { LoginItem.disable() }
+        refresh()
+    }
+
     func remove() {
         let err = CUPS.removeQueue()
         LoginItem.disable()
@@ -107,83 +113,6 @@ final class SettingsModel: ObservableObject {
     }
 }
 
-// MARK: - Liquid Glass helpers (macOS 26+, with material fallbacks for older systems)
-
-private struct GlassCard: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: .rect(cornerRadius: 24))
-        } else {
-            content.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        }
-    }
-}
-
-private struct GlassButton: ViewModifier {
-    var prominent: Bool
-    func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
-        } else {
-            if prominent { content.buttonStyle(.borderedProminent) } else { content.buttonStyle(.bordered) }
-        }
-    }
-}
-
-private extension View {
-    func glassCard() -> some View { modifier(GlassCard()) }
-    func glassButton(prominent: Bool = false) -> some View { modifier(GlassButton(prominent: prominent)) }
-}
-
-/// A rounded card with an optional title, like the sections in Apple's own apps.
-private struct Card<Content: View>: View {
-    var title: String? = nil
-    var symbol: String? = nil
-    @ViewBuilder var content: Content
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if let title {
-                SwiftUI.Label(title, systemImage: symbol ?? "circle").font(.headline).labelStyle(TitleIcon())
-            }
-            content
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard()
-    }
-}
-
-private struct TitleIcon: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 8) {
-            configuration.icon.foregroundStyle(.orange).font(.system(size: 15, weight: .semibold))
-            configuration.title
-        }
-    }
-}
-
-/// A checklist row: icon + title + detail, with a trailing accessory.
-private struct StatusRow<Accessory: View>: View {
-    let ok: Bool
-    let title: String
-    let detail: String
-    @ViewBuilder var accessory: Accessory
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: ok ? "checkmark.circle.fill" : "circle.dashed")
-                .font(.system(size: 20))
-                .foregroundStyle(ok ? Color.green : Color.secondary)
-                .frame(width: 24)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body.weight(.medium))
-                Text(detail).font(.callout).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 8)
-            accessory
-        }
-    }
-}
-
 // MARK: - Window
 
 enum Pane: String, CaseIterable, Identifiable {
@@ -191,303 +120,303 @@ enum Pane: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var symbol: String {
         switch self {
-        case .printer: return "printer.fill"
+        case .printer: return "printer"
         case .alignment: return "viewfinder"
         case .defaults: return "slider.horizontal.3"
-        case .about: return "info.circle.fill"
-        }
-    }
-    var tint: Color {
-        switch self {
-        case .printer: return .orange
-        case .alignment: return .blue
-        case .defaults: return .purple
-        case .about: return .gray
+        case .about: return "info.circle"
         }
     }
 }
 
-/// Sidebar of the window (a native glass sidebar, see AppDelegate.openSettings).
+/// Sidebar of the window. AppDelegate puts it in an NSSplitViewController sidebar item, which
+/// macOS 26 draws as the floating Liquid Glass sidebar (like Shortcuts and System Settings).
 struct SidebarView: View {
     @ObservedObject var m: SettingsModel
     var body: some View {
         List(selection: Binding(get: { Optional(m.pane) }, set: { if let p = $0 { m.pane = p } })) {
-            ForEach(Pane.allCases) { p in
-                SwiftUI.Label { Text(p.rawValue) } icon: { SidebarIcon(symbol: p.symbol, tint: p.tint) }
-                    .tag(p)
-            }
+            Section("Printer") { row(.printer); row(.alignment); row(.defaults) }
+            Section("ZJLabel") { row(.about) }
         }
         .listStyle(.sidebar)
     }
+    private func row(_ p: Pane) -> some View { SwiftUI.Label(p.rawValue, systemImage: p.symbol).tag(p) }
 }
 
-/// Content of the selected page.
-struct SettingsView: View {
+/// The selected page: a grouped form, like System Settings. Its toolbar buttons go in the window toolbar.
+struct DetailView: View {
     @ObservedObject var m: SettingsModel
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                switch m.pane {
-                case .printer: header; setup
-                case .alignment: alignment
-                case .defaults: defaults
-                case .about: about
+        Group {
+            switch m.pane {
+            case .printer: PrinterPage(m: m)
+            case .alignment: AlignmentPage(m: m)
+            case .defaults: DefaultsPage(m: m)
+            case .about: AboutPage(m: m)
+            }
+        }
+        .formStyle(.grouped)
+        .navigationTitle(m.pane.rawValue)
+        .toolbar {
+            // One button on every page keeps the toolbar (and the large title) the same height throughout.
+            ToolbarItem {
+                if m.pane == .alignment {
+                    Button { m.printAlignment() } label: { SwiftUI.Label("Print Alignment Label", systemImage: "printer") }
+                        .help("Print the alignment label")
+                        .disabled(!m.hasPrinter || !m.bluetoothOK)
+                } else {
+                    Button { m.printTest() } label: { SwiftUI.Label("Print Test Label", systemImage: "printer") }
+                        .help("Print a test label")
+                        .disabled(!m.hasPrinter || !m.bluetoothOK)
                 }
             }
-            .padding(24)
-            .frame(maxWidth: 620)
-            .frame(maxWidth: .infinity)
         }
-        .background(backdrop)
     }
+}
 
-    /// A soft wash of the icon's orange behind the glass.
-    private var backdrop: some View {
-        ZStack {
-            Color(nsColor: .windowBackgroundColor)
-            LinearGradient(colors: [Color.orange.opacity(scheme == .dark ? 0.10 : 0.16), .clear],
-                           startPoint: .top, endPoint: .center)
-        }
-        .ignoresSafeArea()
+private func openURL(_ url: String) { NSWorkspace.shared.open(URL(string: url)!) }
+
+/// A green check or a grey dash at the end of a setup row.
+private struct Check: View {
+    let ok: Bool
+    var body: some View {
+        Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+            .foregroundStyle(ok ? Color.green : Color.orange)
+            .imageScale(.large)
     }
+}
 
-    // MARK: Printer page
+// MARK: - Printer
 
-    private var statusText: (String, Color) {
+private struct PrinterPage: View {
+    @ObservedObject var m: SettingsModel
+
+    private var status: (String, Color) {
         switch m.bridge.state {
         case .printing: return ("Printing…", .blue)
-        case .waiting(let n): return ("\(n) waiting for printer", .orange)
+        case .waiting(let n): return ("\(n) label\(n == 1 ? "" : "s") waiting for the printer", .orange)
         case .idle: return m.ready ? ("Ready", .green) : ("Setup needed", .orange)
         }
     }
 
-    private var header: some View {
-        Card {
-            HStack(alignment: .center, spacing: 16) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 76, height: 76)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(Printer.queueDescription).font(.title2.weight(.semibold))
-                    Text(m.printerName).foregroundStyle(.secondary)
-                    HStack(spacing: 6) {
-                        Circle().fill(statusText.1).frame(width: 8, height: 8)
-                        Text(statusText.0).font(.callout.weight(.medium))
+    var body: some View {
+        Form {
+            Section {
+                HStack(spacing: 14) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(Printer.queueDescription).font(.title3.weight(.semibold))
+                        HStack(spacing: 6) {
+                            Circle().fill(status.1).frame(width: 8, height: 8)
+                            Text(status.0).foregroundStyle(.secondary)
+                        }
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(statusText.1.opacity(0.15), in: Capsule())
-                    .padding(.top, 2)
+                    Spacer()
+                    if case .waiting = m.bridge.state {
+                        Button("Cancel Waiting") { m.bridge.cancelWaiting() }
+                    }
                 }
-                Spacer()
+                .padding(.vertical, 4)
+                LabeledContent("Last activity", value: m.bridge.lastEvent)
             }
-            HStack {
-                Button { m.printTest() } label: { SwiftUI.Label("Print Test Label", systemImage: "printer.fill") }
-                    .glassButton(prominent: true).controlSize(.large)
-                    .disabled(!m.hasPrinter || !m.bluetoothOK)
-                if case .waiting = m.bridge.state {
-                    Button("Cancel Waiting") { m.bridge.cancelWaiting() }.glassButton().controlSize(.large)
-                }
-                Spacer()
-                Text(m.bridge.lastEvent).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-            }
-        }
-    }
 
-    private var setup: some View {
-        Card(title: "Setup", symbol: "checklist") {
-            StatusRow(ok: m.hasPrinter, title: "Bluetooth printer",
-                      detail: m.devices.isEmpty ? "Pair the printer in Bluetooth settings first" : "Paired") {
+            Section {
                 if m.devices.isEmpty {
-                    Button("Bluetooth Settings…") { open("x-apple.systempreferences:com.apple.BluetoothSettings") }.glassButton()
+                    LabeledContent("Bluetooth printer") {
+                        Button("Bluetooth Settings…") { openURL("x-apple.systempreferences:com.apple.BluetoothSettings") }
+                    }
                 } else {
-                    Picker("", selection: $m.selected) {
+                    Picker("Bluetooth printer", selection: $m.selected) {
                         ForEach(m.devices) { Text($0.name).tag(Optional($0.address)) }
                     }
-                    .labelsHidden().frame(maxWidth: 200)
                 }
-            }
-            Divider()
-            StatusRow(ok: m.bluetoothOK, title: "Bluetooth access",
-                      detail: m.bluetoothOK ? "Allowed" : "Needed to send labels (\(m.permission))") {
-                if m.permission == "denied" {
-                    Button("Privacy Settings…") { open("x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth") }.glassButton()
+                LabeledContent("Bluetooth access") {
+                    HStack(spacing: 8) {
+                        if m.permission == "denied" {
+                            Button("Open Privacy Settings…") {
+                                openURL("x-apple.systempreferences:com.apple.preference.security?Privacy_Bluetooth")
+                            }
+                        } else {
+                            Text(m.bluetoothOK ? "Allowed" : "Not allowed yet")
+                        }
+                        Check(ok: m.bluetoothOK)
+                    }
                 }
-            }
-            Divider()
-            StatusRow(ok: m.queueInstalled, title: "Printer in macOS",
-                      detail: m.queueInstalled ? "“\(Printer.queueDescription)” is in every print dialog" : "Not added yet") { EmptyView() }
-            Divider()
-            StatusRow(ok: m.startsAtLogin, title: "Starts at login",
-                      detail: m.startsAtLogin ? "Runs in the background, no window or icon" : "Off: printing stops after a restart") {
+                LabeledContent("In print dialogs") {
+                    HStack(spacing: 8) {
+                        Text(m.queueInstalled ? "Added" : "Not added")
+                        Check(ok: m.queueInstalled)
+                    }
+                }
+                Toggle("Open at login", isOn: Binding(get: { m.startsAtLogin }, set: { m.setStartsAtLogin($0) }))
                 if m.needsApproval {
-                    Button("Login Items…") { SMAppService.openSystemSettingsLoginItems() }.glassButton()
+                    LabeledContent("Login item needs approval") {
+                        Button("Login Items Settings…") { SMAppService.openSystemSettingsLoginItems() }
+                    }
                 }
+            } header: {
+                Text("Setup")
+            } footer: {
+                Text(m.message.isEmpty
+                     ? "ZJLabel runs in the background with no window or icon and must be running for labels to print."
+                     : m.message)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            HStack {
-                Button { m.setUp() } label: { Text(m.ready ? "Set Up Again" : "Set Up Printing").frame(minWidth: 120) }
-                    .glassButton(prominent: !m.ready).controlSize(.large)
-                    .disabled(!m.hasPrinter)
-                Button("Refresh") { m.refresh() }.glassButton().controlSize(.large)
-                Spacer()
-                if m.queueInstalled || m.startsAtLogin {
-                    Button("Remove", role: .destructive) { m.remove() }.glassButton().controlSize(.large)
+
+            Section {
+                HStack {
+                    if m.queueInstalled || m.startsAtLogin {
+                        Button("Remove Printer…", role: .destructive) { m.remove() }
+                    }
+                    Spacer()
+                    Button("Refresh") { m.refresh() }
+                    Button(m.ready ? "Set Up Again" : "Set Up Printing") { m.setUp() }
+                        .modifier(Prominent(on: !m.ready))
+                        .disabled(!m.hasPrinter)
                 }
-            }
-            .padding(.top, 4)
-            if !m.message.isEmpty {
-                Text(m.message).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
+}
 
-    // MARK: Alignment page
+private struct Prominent: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.buttonStyle(.borderedProminent) } else { content }
+    }
+}
 
-    private var alignment: some View {
-        VStack(spacing: 16) {
-            Card {
-                HStack {
-                    Spacer()
-                    LabelPreview(size: m.currentSize, dx: m.alignX, dy: m.alignY, scale: 5.5)
-                    Spacer()
+// MARK: - Alignment
+
+private struct AlignmentPage: View {
+    @ObservedObject var m: SettingsModel
+
+    var body: some View {
+        Form {
+            Section {
+                VStack(spacing: 10) {
+                    LabelPreview(size: m.currentSize, dx: m.alignX, dy: m.alignY, scale: 5)
+                    Text(m.currentSize.name).font(.caption).foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                Text(m.currentSize.name).font(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity)
             }
-            Card(title: "Position", symbol: "arrow.up.and.down.and.arrow.left.and.right") {
-                Text("Print the alignment label. If the frame isn't centred on the sticker, nudge it and print again. + moves the print right or down. This applies to every print.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                Nudge(title: "Horizontal", value: $m.alignX)
-                Nudge(title: "Vertical", value: $m.alignY)
-                HStack {
-                    Button { m.printAlignment() } label: { SwiftUI.Label("Print Alignment Label", systemImage: "printer.fill") }
-                        .glassButton(prominent: true).controlSize(.large)
-                        .disabled(!m.hasPrinter || !m.bluetoothOK)
-                    Button("Reset") { m.alignX = 0; m.alignY = 0 }.glassButton().controlSize(.large)
+
+            Section {
+                OffsetRow(title: "Horizontal", value: $m.alignX)
+                OffsetRow(title: "Vertical", value: $m.alignY)
+            } header: {
+                Text("Offset")
+            } footer: {
+                HStack(alignment: .top) {
+                    Text("Print the alignment label. If the frame isn't centred on the sticker, move it and print again. Positive values move the print right and down. The offset applies to every print.")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Reset") { m.alignX = 0; m.alignY = 0 }
                         .disabled(m.alignX == 0 && m.alignY == 0)
                 }
-                .padding(.top, 4)
             }
         }
     }
+}
 
-    // MARK: Defaults page
+// MARK: - Print defaults
 
-    private var defaults: some View {
-        Card(title: "For new prints", symbol: "slider.horizontal.3") {
-            SettingRow("Label size") {
-                Picker("", selection: $m.pageSize) {
+private struct DefaultsPage: View {
+    @ObservedObject var m: SettingsModel
+
+    var body: some View {
+        Form {
+            Section("Paper") {
+                Picker("Label size", selection: $m.pageSize) {
                     ForEach(m.sizes, id: \.key) { Text($0.name).tag($0.key) }
                 }
-                .labelsHidden().frame(maxWidth: 260)
                 .onChange(of: m.pageSize) { _ in m.applyDefaults() }
-            }
-            Divider()
-            SettingRow("Darkness") {
-                HStack(spacing: 10) {
-                    Image(systemName: "sun.max").foregroundStyle(.secondary)
-                    Slider(value: Binding(get: { Double(m.darkness) }, set: { m.darkness = Int($0.rounded()) }),
-                           in: 1...15, step: 1) { editing in if !editing { m.applyDefaults() } }
-                        .frame(maxWidth: 220)
-                    Image(systemName: "circle.fill").foregroundStyle(.secondary)
-                    Text("\(m.darkness)").monospacedDigit().frame(width: 22, alignment: .trailing)
-                }
-            }
-            Divider()
-            SettingRow("Print speed") {
-                Picker("", selection: $m.speed) {
-                    ForEach(1...6, id: \.self) { v in Text(v == 1 ? "1 (slowest, sharpest)" : v == 6 ? "6 (fastest)" : "\(v)").tag(v) }
-                }
-                .labelsHidden().frame(maxWidth: 260)
-                .onChange(of: m.speed) { _ in m.applyDefaults() }
-            }
-            Divider()
-            SettingRow("Paper") {
-                Picker("", selection: $m.media) {
+                Picker("Paper type", selection: $m.media) {
                     Text("Labels with gaps").tag("Gap")
                     Text("Labels with black marks").tag("BlackMark")
                     Text("Continuous roll").tag("Continuous")
                 }
-                .labelsHidden().frame(maxWidth: 260)
                 .onChange(of: m.media) { _ in m.applyDefaults() }
             }
-            Divider()
-            SettingRow("Images") {
-                Picker("", selection: $m.image) {
-                    Text("Auto: sharp text, shaded photos").tag("Auto")
+
+            Section {
+                LabeledContent("Darkness") {
+                    HStack(spacing: 8) {
+                        Slider(value: Binding(get: { Double(m.darkness) }, set: { m.darkness = Int($0.rounded()) }),
+                               in: 1...15, step: 1) { editing in if !editing { m.applyDefaults() } }
+                            .frame(maxWidth: 220)
+                        Text("\(m.darkness)").monospacedDigit().foregroundStyle(.secondary).frame(width: 22, alignment: .trailing)
+                    }
+                }
+                Picker("Speed", selection: $m.speed) {
+                    ForEach(1...6, id: \.self) { v in Text(v == 1 ? "1 (slowest, sharpest)" : v == 6 ? "6 (fastest)" : "\(v)").tag(v) }
+                }
+                .onChange(of: m.speed) { _ in m.applyDefaults() }
+                Picker("Images", selection: $m.image) {
+                    Text("Auto").tag("Auto")
                     Text("Text and line art").tag("Text")
                     Text("Photo").tag("Photo")
                 }
-                .labelsHidden().frame(maxWidth: 260)
                 .onChange(of: m.image) { _ in m.applyDefaults() }
+            } header: {
+                Text("Quality")
+            } footer: {
+                Text(m.queueInstalled
+                     ? "Used for every print unless you change them in the print dialog under Printer Features, which also has white on black, mirror and one-off position tweaks."
+                     : "Set up printing on the Printer page first.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Divider()
-            Text(m.queueInstalled
-                 ? "Used unless you change them in the print dialog, under Printer Features (which also has white on black, mirror and one-off position tweaks)."
-                 : "Set up printing first.")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .disabled(!m.queueInstalled)
     }
-
-    // MARK: About page
-
-    private var about: some View {
-        VStack(spacing: 16) {
-            Card {
-                VStack(spacing: 8) {
-                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
-                    Text("ZJLabel").font(.largeTitle.weight(.semibold))
-                    Text("Version \(appVersion)").foregroundStyle(.secondary)
-                    Text("Print from any Mac app to a Zjiang ZJ-5820 label printer over Bluetooth.")
-                        .multilineTextAlignment(.center).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            Card(title: "Running in the background", symbol: "moon.zzz.fill") {
-                Text("You can close this window. ZJLabel keeps running with no window or icon, so labels print from any app, and starts by itself when you log in. If you quit it, labels wait in the print queue until it runs again.")
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Button("Show Log") { NSWorkspace.shared.open(logURL) }.glassButton()
-                    Button("Source Code") { open("https://github.com/ffrafat/ZJLabel") }.glassButton()
-                    Spacer()
-                    Button("Quit ZJLabel") { NSApp.terminate(nil) }.glassButton()
-                }
-            }
-            Text("Open source, MIT license. Not affiliated with or endorsed by Zjiang.")
-                .font(.caption).foregroundStyle(.tertiary).frame(maxWidth: .infinity)
-        }
-    }
-
-    private func open(_ url: String) { NSWorkspace.shared.open(URL(string: url)!) }
 }
 
-/// System Settings style sidebar icon: a white symbol on a coloured rounded square.
-private struct SidebarIcon: View {
-    let symbol: String, tint: Color
+// MARK: - About
+
+private struct AboutPage: View {
+    @ObservedObject var m: SettingsModel
+
     var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 22, height: 22)
-            .background(tint.gradient, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        Form {
+            Section {
+                VStack(spacing: 6) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
+                    Text("ZJLabel").font(.title.weight(.semibold))
+                    Text("Version \(appVersion)").foregroundStyle(.secondary)
+                    Text("Print from any Mac app to a Zjiang ZJ-5820 label printer over Bluetooth.")
+                        .multilineTextAlignment(.center).foregroundStyle(.secondary).padding(.top, 4)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+            }
+
+            Section {
+                LabeledContent("Log file") { Button("Show Log") { NSWorkspace.shared.open(logURL) } }
+                LabeledContent("Source code") { Button("Open on GitHub") { openURL("https://github.com/ffrafat/ZJLabel") } }
+                LabeledContent("Background app") { Button("Quit ZJLabel") { NSApp.terminate(nil) } }
+            } footer: {
+                Text("You can close this window: ZJLabel keeps running with no window or icon and opens by itself at login. If you quit it, labels wait in the print queue until it runs again.\n\nOpen source, MIT license. Not affiliated with or endorsed by Zjiang.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }
 
 // MARK: - Pieces
 
-/// − value + control for an alignment offset (0.25 mm steps).
-private struct Nudge: View {
+/// Title on the left; the offset and a stepper (0.25 mm steps) on the right.
+private struct OffsetRow: View {
     let title: String
     @Binding var value: Double
     var body: some View {
-        HStack(spacing: 8) {
-            Text(title).frame(width: 80, alignment: .leading)
-            Button { value = max(-5, value - 0.25) } label: { Image(systemName: "minus").frame(width: 14, height: 14) }
-                .glassButton()
-            Text(String(format: "%+.2f mm", value)).monospacedDigit().frame(width: 76)
-            Button { value = min(5, value + 0.25) } label: { Image(systemName: "plus").frame(width: 14, height: 14) }
-                .glassButton()
+        LabeledContent(title) {
+            HStack(spacing: 8) {
+                Text(String(format: "%+.2f mm", value)).monospacedDigit()
+                Stepper(title, value: $value, in: -5...5, step: 0.25).labelsHidden()
+            }
         }
     }
 }
@@ -516,19 +445,5 @@ private struct LabelPreview: View {
         .animation(.snappy, value: dx)
         .animation(.snappy, value: dy)
         .accessibilityLabel("Label preview")
-    }
-}
-
-/// Title on the left, control right-aligned, like rows in System Settings.
-private struct SettingRow<Content: View>: View {
-    let title: String
-    @ViewBuilder var content: Content
-    init(_ title: String, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
-    var body: some View {
-        HStack {
-            Text(title)
-            Spacer(minLength: 16)
-            content
-        }
     }
 }

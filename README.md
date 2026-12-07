@@ -25,7 +25,7 @@ The official Mac driver only works over USB, and many units never show up over U
 3. When asked, **allow Bluetooth** access.
 4. Turn the printer on and **pair it** in System Settings → Bluetooth (it's usually called *BlueTooth Printer*).
    Afterwards it may show as *Not connected*. That's normal: ZJLabel connects only while printing.
-5. In the ZJLabel window, check the printer is selected, click **Set Up Printing**, then **Print Test Label**.
+5. In the ZJLabel window, check the printer is selected, click **Set Up Printing**, then the printer button in the toolbar to print a test label.
 
 After that you can close the window. ZJLabel keeps running in the background with no window or icon, starts by itself when you log in (System Settings → General → Login Items), and must be running for labels to print. Open it from Applications to change settings.
 
@@ -73,7 +73,7 @@ The paper path on the ZJ-5820 is about 2.3 mm off the centre of the print head; 
 ## Troubleshooting
 
 - **Nothing prints, "ZJ-5820 not reachable" notification:** turn the printer on, or disconnect the phone app. Waiting labels print by themselves (they're kept for 30 minutes, even across a restart).
-- **Nothing prints, no notification:** ZJLabel isn't running. Open it, and make sure *Starts at login* is ticked on its Printer page.
+- **Nothing prints, no notification:** ZJLabel isn't running. Open it, and make sure *Open at login* is on, on its Printer page.
 - **"Bluetooth access: denied":** System Settings → Privacy & Security → Bluetooth → turn on ZJLabel.
 - **After updating the app, printing stops:** macOS asks for Bluetooth access again for each new unsigned build. Open ZJLabel and allow it.
 - **Log:** ZJLabel → About → Show Log (`~/Library/Logs/ZJLabel/ZJLabel.log`).
@@ -97,7 +97,7 @@ any app ──⌘P──▶ macOS printing (CUPS queue "ZJ-5820 Label", PDF)
 
 ## Uninstall
 
-ZJLabel → Printer → **Remove**, then About → **Quit ZJLabel**, and delete the app. Logs are in `~/Library/Logs/ZJLabel`.
+ZJLabel → Printer → **Remove Printer…**, then About → **Quit ZJLabel**, and delete the app. Logs are in `~/Library/Logs/ZJLabel`.
 
 ## License
 
