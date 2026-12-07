@@ -2,6 +2,9 @@
 
 Short answers to the questions people search for. Details are in the other pages.
 
+### My printer has a different brand name. Is it a ZJ-5820?
+Many sellers rebrand it. See [Is this your printer?](hardware.md#is-this-your-printer) and compare with the [official product page](http://www.zjiang.com/en/init.php/product/index?id=81).
+
 ### Can I print to a Zjiang ZJ-5820 over Bluetooth from a Mac?
 Yes. Install the [Mac driver](../macos/README.md): the printer then appears in every print dialog (⌘P) and prints over Bluetooth.
 
@@ -12,13 +15,13 @@ The official Mac driver is for USB only, and many units never show up over USB o
 No. The printer only connects while a label is being sent.
 
 ### Is there a Windows or Linux driver for Bluetooth?
-Not yet from this project. The [Python example](../examples/python/README.md) prints from both today, and [platforms.md](platforms.md) explains how a full driver would work. Help is welcome.
+Not yet from this project. The [Python example](../examples/python/README.md) should print from both (reports welcome), and [platforms.md](platforms.md) explains how a full driver would work. Help is welcome.
 
 ### Can I print from an iPhone or iPad?
 Probably not: iOS doesn't allow Bluetooth Classic serial connections to uncertified accessories. See [platforms.md](platforms.md).
 
 ### The printer just beeps and prints nothing.
-You're sending ESC/POS (receipt printer commands). The ZJ-5820 prints TSPL. See [protocol.md](protocol.md).
+You're sending ESC/POS (receipt printer commands) while the printer is in label mode, where it only prints TSPL. Zjiang sells it as "dual mode", but how to switch modes is still unknown. See [protocol.md](protocol.md).
 
 ### Labels print off-centre.
 The paper runs about 2.2 mm off the centre of the print head. The Mac driver corrects for it and has an Alignment page for fine-tuning. See [hardware.md](hardware.md#print-head-and-paper-path).

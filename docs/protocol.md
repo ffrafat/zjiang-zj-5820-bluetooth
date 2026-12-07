@@ -5,7 +5,7 @@ Everything here was worked out by sending bytes to a real ZJ-5820 over Bluetooth
 ## Summary
 
 - The printer speaks **TSPL**, the label language used by TSC-compatible label printers. Lines end in `\r\n`.
-- It **ignores ESC/POS print commands** (the receipt-printer language): it just beeps. This is why generic "58 mm thermal printer" ESC/POS apps and drivers print nothing.
+- It **ignores ESC/POS print commands** (the receipt-printer language): it just beeps. This is why generic "58 mm thermal printer" ESC/POS apps and drivers print nothing. Zjiang lists the printer as "dual mode" (TSPL and ESC/POS), so there is probably a receipt mode; how to switch to it is *unknown*. Everything here is for the label (TSPL) mode the printer was in.
 - It **does answer the ESC/POS status query** `DLE EOT 1`, which makes a handy "did the printer get it?" check.
 - Bytes are the same over Bluetooth and USB as far as we know (USB not re-tested by this project).
 

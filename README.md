@@ -17,6 +17,10 @@ The **Zjiang ZJ-5820** is a cheap 58 mm Bluetooth thermal label printer, sold wi
 
 > Independent open-source project. Not affiliated with or endorsed by Zjiang.
 
+### Which printer is this?
+
+The **ZJ-5820** by Shenzhen Zijiang Electronics (brand Zjiang): a small dark-grey 58 mm (2 in) Bluetooth + USB thermal printer for labels and receipts, with two round buttons on the front, which shows up in Bluetooth as `BlueTooth Printer`. It's resold under many brand names. **[Official product page and photos](http://www.zjiang.com/en/init.php/product/index?id=81)** · [How to tell if yours is one](docs/hardware.md#is-this-your-printer).
+
 ## Print from your Mac over Bluetooth
 
 The **[ZJ-5820 Bluetooth Driver for Mac](macos/README.md)** (app name *ZJLabel*) adds the printer to macOS like any other printer:
@@ -33,9 +37,11 @@ The **[ZJ-5820 Bluetooth Driver for Mac](macos/README.md)** (app name *ZJLabel*)
 
 | | |
 |---|---|
-| Print head | 203 dpi, 384 dots (48 mm), paper up to 58 mm |
+| Maker | Shenzhen Zijiang Electronics Co., Ltd. (Zjiang), often rebranded |
+| Print head | 203 dpi, 384 dots (48 mm), 50 mm/s, paper up to 58 mm |
+| Power | 1500 mAh battery, charges at 5 V / 2 A |
 | Bluetooth | Classic, Serial Port Profile (SPP), RFCOMM channel 1, name `BlueTooth Printer` |
-| Language | **TSPL** (label printer language). ESC/POS print commands are ignored: the printer just beeps |
+| Language | **TSPL** (label printer language). Sold as "dual mode" TSPL / ESC/POS, but in label mode ESC/POS print commands are ignored: it just beeps |
 | Status | ESC/POS `DLE EOT 1` (`10 04 01`) answers `0x16`: a usable "label received" check |
 | Quirks | Paper runs about 2.2 mm off the head's centre; labels feed out upside down |
 
