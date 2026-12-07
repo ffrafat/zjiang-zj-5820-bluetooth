@@ -1,0 +1,34 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "display-p3:1.00000,0.72000,0.30000,1.00000",
+      "display-p3:0.95000,0.36000,0.10000,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        { "image-name": "light.svg", "name": "status light", "glass": true }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0.3 },
+      "translucency": { "enabled": false, "value": 0 }
+    },
+    {
+      "layers": [
+        { "image-name": "body.svg", "name": "printer", "glass": true }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0.5 },
+      "translucency": { "enabled": true, "value": 0.2 }
+    },
+    {
+      "layers": [
+        { "image-name": "label.svg", "name": "label", "glass": true }
+      ],
+      "shadow": { "kind": "neutral", "opacity": 0.4 },
+      "translucency": { "enabled": false, "value": 0 }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [ "macOS" ]
+  }
+}

@@ -1,0 +1,239 @@
+*PPD-Adobe: "4.3"
+*FormatVersion: "4.3"
+*FileVersion: "1.1"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "ZJ5820L.PPD"
+*Manufacturer: "Zjiang"
+*Product: "(ZJ-5820)"
+*ModelName: "Zjiang ZJ-5820 Label Bluetooth"
+*ShortNickName: "ZJ-5820 Label"
+*NickName: "Zjiang ZJ-5820 Label via ZJLabel app"
+*PSVersion: "(3010.000) 0"
+*LanguageLevel: "3"
+*ColorDevice: False
+*DefaultColorSpace: Gray
+*FileSystem: False
+*Throughput: "1"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+*% Jobs are handed to the ZJLabel app as PDF; it rasterises and prints over Bluetooth.
+*cupsFilter2: "application/vnd.cups-pdf application/pdf 0 -"
+*cupsManualCopies: False
+*cupsVersion: 2.3
+
+*OpenUI *PageSize/Label Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: w144h72
+*PageSize w144h72/2 x 1 in (50.8 x 25.4 mm): "<</PageSize[144.00 72.00]>>setpagedevice"
+*PageSize w144h90/2 x 1.25 in: "<</PageSize[144.00 90.00]>>setpagedevice"
+*PageSize w144h144/2 x 2 in: "<</PageSize[144.00 144.00]>>setpagedevice"
+*PageSize w144h216/2 x 3 in (shipping): "<</PageSize[144.00 216.00]>>setpagedevice"
+*PageSize w144h288/2 x 4 in: "<</PageSize[144.00 288.00]>>setpagedevice"
+*PageSize w108h72/1.5 x 1 in: "<</PageSize[108.00 72.00]>>setpagedevice"
+*PageSize 50x20mm/50 x 20 mm: "<</PageSize[141.73 56.69]>>setpagedevice"
+*PageSize 50x30mm/50 x 30 mm: "<</PageSize[141.73 85.04]>>setpagedevice"
+*PageSize 50x40mm/50 x 40 mm: "<</PageSize[141.73 113.39]>>setpagedevice"
+*PageSize 50x80mm/50 x 80 mm: "<</PageSize[141.73 226.77]>>setpagedevice"
+*PageSize 40x20mm/40 x 20 mm: "<</PageSize[113.39 56.69]>>setpagedevice"
+*PageSize 40x30mm/40 x 30 mm: "<</PageSize[113.39 85.04]>>setpagedevice"
+*PageSize 40x40mm/40 x 40 mm: "<</PageSize[113.39 113.39]>>setpagedevice"
+*PageSize 30x20mm/30 x 20 mm: "<</PageSize[85.04 56.69]>>setpagedevice"
+*PageSize Roll58x30mm/58 mm roll, 30 mm long: "<</PageSize[164.41 85.04]>>setpagedevice"
+*PageSize Roll58x50mm/58 mm roll, 50 mm long: "<</PageSize[164.41 141.73]>>setpagedevice"
+*PageSize Roll58x100mm/58 mm roll, 100 mm long: "<</PageSize[164.41 283.46]>>setpagedevice"
+*PageSize Roll58x200mm/58 mm roll, 200 mm long: "<</PageSize[164.41 566.93]>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: w144h72
+*PageRegion w144h72/2 x 1 in (50.8 x 25.4 mm): "<</PageSize[144.00 72.00]>>setpagedevice"
+*PageRegion w144h90/2 x 1.25 in: "<</PageSize[144.00 90.00]>>setpagedevice"
+*PageRegion w144h144/2 x 2 in: "<</PageSize[144.00 144.00]>>setpagedevice"
+*PageRegion w144h216/2 x 3 in (shipping): "<</PageSize[144.00 216.00]>>setpagedevice"
+*PageRegion w144h288/2 x 4 in: "<</PageSize[144.00 288.00]>>setpagedevice"
+*PageRegion w108h72/1.5 x 1 in: "<</PageSize[108.00 72.00]>>setpagedevice"
+*PageRegion 50x20mm/50 x 20 mm: "<</PageSize[141.73 56.69]>>setpagedevice"
+*PageRegion 50x30mm/50 x 30 mm: "<</PageSize[141.73 85.04]>>setpagedevice"
+*PageRegion 50x40mm/50 x 40 mm: "<</PageSize[141.73 113.39]>>setpagedevice"
+*PageRegion 50x80mm/50 x 80 mm: "<</PageSize[141.73 226.77]>>setpagedevice"
+*PageRegion 40x20mm/40 x 20 mm: "<</PageSize[113.39 56.69]>>setpagedevice"
+*PageRegion 40x30mm/40 x 30 mm: "<</PageSize[113.39 85.04]>>setpagedevice"
+*PageRegion 40x40mm/40 x 40 mm: "<</PageSize[113.39 113.39]>>setpagedevice"
+*PageRegion 30x20mm/30 x 20 mm: "<</PageSize[85.04 56.69]>>setpagedevice"
+*PageRegion Roll58x30mm/58 mm roll, 30 mm long: "<</PageSize[164.41 85.04]>>setpagedevice"
+*PageRegion Roll58x50mm/58 mm roll, 50 mm long: "<</PageSize[164.41 141.73]>>setpagedevice"
+*PageRegion Roll58x100mm/58 mm roll, 100 mm long: "<</PageSize[164.41 283.46]>>setpagedevice"
+*PageRegion Roll58x200mm/58 mm roll, 200 mm long: "<</PageSize[164.41 566.93]>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: w144h72
+*ImageableArea w144h72/2 x 1 in (50.8 x 25.4 mm): "10.11 0 133.89 72.00"
+*ImageableArea w144h90/2 x 1.25 in: "10.11 0 133.89 90.00"
+*ImageableArea w144h144/2 x 2 in: "10.11 0 133.89 144.00"
+*ImageableArea w144h216/2 x 3 in (shipping): "10.11 0 133.89 216.00"
+*ImageableArea w144h288/2 x 4 in: "10.11 0 133.89 288.00"
+*ImageableArea w108h72/1.5 x 1 in: "0.00 0 108.00 72.00"
+*ImageableArea 50x20mm/50 x 20 mm: "8.97 0 132.76 56.69"
+*ImageableArea 50x30mm/50 x 30 mm: "8.97 0 132.76 85.04"
+*ImageableArea 50x40mm/50 x 40 mm: "8.97 0 132.76 113.39"
+*ImageableArea 50x80mm/50 x 80 mm: "8.97 0 132.76 226.77"
+*ImageableArea 40x20mm/40 x 20 mm: "0.00 0 113.39 56.69"
+*ImageableArea 40x30mm/40 x 30 mm: "0.00 0 113.39 85.04"
+*ImageableArea 40x40mm/40 x 40 mm: "0.00 0 113.39 113.39"
+*ImageableArea 30x20mm/30 x 20 mm: "0.00 0 85.04 56.69"
+*ImageableArea Roll58x30mm/58 mm roll, 30 mm long: "20.31 0 144.10 85.04"
+*ImageableArea Roll58x50mm/58 mm roll, 50 mm long: "20.31 0 144.10 141.73"
+*ImageableArea Roll58x100mm/58 mm roll, 100 mm long: "20.31 0 144.10 283.46"
+*ImageableArea Roll58x200mm/58 mm roll, 200 mm long: "20.31 0 144.10 566.93"
+
+*HWMargins: 20.31 0 20.31 0
+*MaxMediaWidth: "164.41"
+*MaxMediaHeight: "1296"
+*CustomPageSize True: "pop pop pop <</PageSize[5 -2 roll]/ImagingBBox null>>setpagedevice"
+*ParamCustomPageSize Width: 1 points 42.52 164.41
+*ParamCustomPageSize Height: 2 points 28.35 1296
+*ParamCustomPageSize WidthOffset: 3 points 0 0
+*ParamCustomPageSize HeightOffset: 4 points 0 0
+*ParamCustomPageSize Orientation: 5 int 0 0
+
+*DefaultPaperDimension: w144h72
+*PaperDimension w144h72/2 x 1 in (50.8 x 25.4 mm): "144.00 72.00"
+*PaperDimension w144h90/2 x 1.25 in: "144.00 90.00"
+*PaperDimension w144h144/2 x 2 in: "144.00 144.00"
+*PaperDimension w144h216/2 x 3 in (shipping): "144.00 216.00"
+*PaperDimension w144h288/2 x 4 in: "144.00 288.00"
+*PaperDimension w108h72/1.5 x 1 in: "108.00 72.00"
+*PaperDimension 50x20mm/50 x 20 mm: "141.73 56.69"
+*PaperDimension 50x30mm/50 x 30 mm: "141.73 85.04"
+*PaperDimension 50x40mm/50 x 40 mm: "141.73 113.39"
+*PaperDimension 50x80mm/50 x 80 mm: "141.73 226.77"
+*PaperDimension 40x20mm/40 x 20 mm: "113.39 56.69"
+*PaperDimension 40x30mm/40 x 30 mm: "113.39 85.04"
+*PaperDimension 40x40mm/40 x 40 mm: "113.39 113.39"
+*PaperDimension 30x20mm/30 x 20 mm: "85.04 56.69"
+*PaperDimension Roll58x30mm/58 mm roll, 30 mm long: "164.41 85.04"
+*PaperDimension Roll58x50mm/58 mm roll, 50 mm long: "164.41 141.73"
+*PaperDimension Roll58x100mm/58 mm roll, 100 mm long: "164.41 283.46"
+*PaperDimension Roll58x200mm/58 mm roll, 200 mm long: "164.41 566.93"
+
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 10 AnySetup *Resolution
+*DefaultResolution: 203dpi
+*Resolution 203dpi/203 dpi: "<</HWResolution[203 203]>>setpagedevice"
+*CloseUI: *Resolution
+
+*OpenUI *ZJDarkness/Darkness: PickOne
+*OrderDependency: 20 AnySetup *ZJDarkness
+*DefaultZJDarkness: 10
+*ZJDarkness 1/1 (lightest): ""
+*ZJDarkness 2/2: ""
+*ZJDarkness 3/3: ""
+*ZJDarkness 4/4: ""
+*ZJDarkness 5/5: ""
+*ZJDarkness 6/6: ""
+*ZJDarkness 7/7: ""
+*ZJDarkness 8/8: ""
+*ZJDarkness 9/9: ""
+*ZJDarkness 10/10: ""
+*ZJDarkness 11/11: ""
+*ZJDarkness 12/12: ""
+*ZJDarkness 13/13: ""
+*ZJDarkness 14/14: ""
+*ZJDarkness 15/15 (darkest): ""
+*CloseUI: *ZJDarkness
+*OpenUI *ZJSpeed/Print Speed: PickOne
+*OrderDependency: 20 AnySetup *ZJSpeed
+*DefaultZJSpeed: 2
+*ZJSpeed 1/1 (slowest, sharpest): ""
+*ZJSpeed 2/2: ""
+*ZJSpeed 3/3: ""
+*ZJSpeed 4/4: ""
+*ZJSpeed 5/5: ""
+*ZJSpeed 6/6 (fastest): ""
+*CloseUI: *ZJSpeed
+*OpenUI *ZJMediaType/Paper Type: PickOne
+*OrderDependency: 20 AnySetup *ZJMediaType
+*DefaultZJMediaType: Gap
+*ZJMediaType Gap/Labels with gaps: ""
+*ZJMediaType BlackMark/Labels with black marks: ""
+*ZJMediaType Continuous/Continuous roll (automatic for 58 mm roll sizes): ""
+*CloseUI: *ZJMediaType
+*OpenUI *ZJGap/Gap / Mark Height: PickOne
+*OrderDependency: 20 AnySetup *ZJGap
+*DefaultZJGap: 2
+*ZJGap 1/1 mm: ""
+*ZJGap 2/2 mm: ""
+*ZJGap 3/3 mm: ""
+*ZJGap 4/4 mm: ""
+*ZJGap 5/5 mm: ""
+*ZJGap 6/6 mm: ""
+*ZJGap 7/7 mm: ""
+*ZJGap 8/8 mm: ""
+*ZJGap 9/9 mm: ""
+*ZJGap 10/10 mm: ""
+*CloseUI: *ZJGap
+*OpenUI *ZJOutput/Label Orientation: PickOne
+*OrderDependency: 20 AnySetup *ZJOutput
+*DefaultZJOutput: Upright
+*ZJOutput Upright/Upright as it comes out: ""
+*ZJOutput Inverted/Upside down as it comes out: ""
+*CloseUI: *ZJOutput
+*OpenUI *ZJImage/Image Mode: PickOne
+*OrderDependency: 20 AnySetup *ZJImage
+*DefaultZJImage: Auto
+*ZJImage Auto/Auto (sharp text, dithered photos): ""
+*ZJImage Text/Text and line art (no dithering): ""
+*ZJImage Photo/Photo (full dithering): ""
+*CloseUI: *ZJImage
+*OpenUI *ZJInvert/White on Black: PickOne
+*OrderDependency: 20 AnySetup *ZJInvert
+*DefaultZJInvert: False
+*ZJInvert False/Off: ""
+*ZJInvert True/On: ""
+*CloseUI: *ZJInvert
+*OpenUI *ZJMirror/Mirror: PickOne
+*OrderDependency: 20 AnySetup *ZJMirror
+*DefaultZJMirror: False
+*ZJMirror False/Off: ""
+*ZJMirror True/On: ""
+*CloseUI: *ZJMirror
+*OpenUI *ZJOffsetX/Fine-tune Horizontal (+ = right): PickOne
+*OrderDependency: 20 AnySetup *ZJOffsetX
+*DefaultZJOffsetX: p0_0
+*ZJOffsetX m3_0/-3.0 mm: ""
+*ZJOffsetX m2_5/-2.5 mm: ""
+*ZJOffsetX m2_0/-2.0 mm: ""
+*ZJOffsetX m1_5/-1.5 mm: ""
+*ZJOffsetX m1_0/-1.0 mm: ""
+*ZJOffsetX m0_5/-0.5 mm: ""
+*ZJOffsetX p0_0/0 mm: ""
+*ZJOffsetX p0_5/+0.5 mm: ""
+*ZJOffsetX p1_0/+1.0 mm: ""
+*ZJOffsetX p1_5/+1.5 mm: ""
+*ZJOffsetX p2_0/+2.0 mm: ""
+*ZJOffsetX p2_5/+2.5 mm: ""
+*ZJOffsetX p3_0/+3.0 mm: ""
+*CloseUI: *ZJOffsetX
+*OpenUI *ZJOffsetY/Fine-tune Vertical (+ = down): PickOne
+*OrderDependency: 20 AnySetup *ZJOffsetY
+*DefaultZJOffsetY: p0_0
+*ZJOffsetY m3_0/-3.0 mm: ""
+*ZJOffsetY m2_5/-2.5 mm: ""
+*ZJOffsetY m2_0/-2.0 mm: ""
+*ZJOffsetY m1_5/-1.5 mm: ""
+*ZJOffsetY m1_0/-1.0 mm: ""
+*ZJOffsetY m0_5/-0.5 mm: ""
+*ZJOffsetY p0_0/0 mm: ""
+*ZJOffsetY p0_5/+0.5 mm: ""
+*ZJOffsetY p1_0/+1.0 mm: ""
+*ZJOffsetY p1_5/+1.5 mm: ""
+*ZJOffsetY p2_0/+2.0 mm: ""
+*ZJOffsetY p2_5/+2.5 mm: ""
+*ZJOffsetY p3_0/+3.0 mm: ""
+*CloseUI: *ZJOffsetY
+
+*DefaultFont: Courier
+*Font Courier: Standard "(002.004S)" Standard ROM
+*Font Helvetica: Standard "(001.006S)" Standard ROM
