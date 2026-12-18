@@ -92,7 +92,7 @@ With `DIRECTION 1`, the first row of the bitmap prints first and comes out of th
 | Labels with black marks | Should work, not tested | `BLINE 2 mm,0 mm` |
 | 58 mm continuous roll (receipt paper) | Should work, not tested on real paper | `GAP 0 mm,0 mm` |
 
-The gap sensor finds the gap between labels by itself after a few labels. If the first label after loading paper prints across a gap, print one more.
+After changing the roll, labels can print across the gap on every print, not just the first (seen after swapping to a different roll and back). Sending the TSPL command `HOME` (from the vendor programmer manual) feeds to the start of the next label and fixed it. ZJLabel has a **Find Label Start** button on its Printer page that sends `SIZE`, `GAP` and `HOME`. Why the printer stays out of register until then is unconfirmed.
 
 ### Only one connection at a time
 

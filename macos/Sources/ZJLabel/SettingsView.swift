@@ -98,6 +98,11 @@ final class SettingsModel: ObservableObject {
         bridge.enqueue([testLabel(widthMM: s.wmm, heightMM: s.hmm)], defaultOptions(), name: "test label")
     }
 
+    func findLabelStart() {
+        let s = currentSize
+        bridge.alignToLabelStart(defaultOptions(), widthMM: s.wmm, heightMM: s.hmm)
+    }
+
     func printAlignment() {
         let s = currentSize
         var o = defaultOptions(); o.offXmm = 0; o.offYmm = 0
@@ -257,6 +262,11 @@ private struct PrinterPage: View {
                         Text(m.queueInstalled ? "Added" : "Not added")
                         Check(ok: m.queueInstalled)
                     }
+                }
+                LabeledContent("After changing the roll") {
+                    Button("Find Label Start") { m.findLabelStart() }
+                        .disabled(!m.hasPrinter || !m.bluetoothOK)
+                        .help("Feeds paper to the start of the next label. Prints nothing.")
                 }
                 Toggle("Open at login", isOn: Binding(get: { m.startsAtLogin }, set: { m.setStartsAtLogin($0) }))
                 if m.needsApproval {

@@ -8,7 +8,7 @@ import CoreBluetooth
 // (a run-loop source or timer), not from a GCD block. They spin the run loop themselves while waiting.
 
 enum BTError: Error, CustomStringConvertible {
-    case noPrinterChosen, noDevice, connect(Int32), write(Int32), noReply
+    case noPrinterChosen, noDevice, connect(Int32), write(Int32), noReply, stalled
     var description: String {
         switch self {
         case .noPrinterChosen: return "no printer chosen"
@@ -16,15 +16,21 @@ enum BTError: Error, CustomStringConvertible {
         case .connect(let r): return "could not connect (0x\(String(UInt32(bitPattern: r), radix: 16)))"
         case .write(let r): return "write failed (0x\(String(UInt32(bitPattern: r), radix: 16)))"
         case .noReply: return "printer did not confirm"
+        case .stalled: return "printer stopped accepting data"
         }
     }
 }
 
 /// Bytes the printer sends back (replies to status queries).
 private var rxBytes: [UInt8] = []
+/// Result of the last asynchronous write: nil while it is still in flight.
+private var writeStatus: IOReturn?
 private final class RFDelegate: NSObject, IOBluetoothRFCOMMChannelDelegate {
     func rfcommChannelData(_ ch: IOBluetoothRFCOMMChannel!, data p: UnsafeMutableRawPointer!, length n: Int) {
         if let p, n > 0 { rxBytes += UnsafeBufferPointer(start: p.assumingMemoryBound(to: UInt8.self), count: n) }
+    }
+    func rfcommChannelWriteComplete(_ ch: IOBluetoothRFCOMMChannel!, refcon: UnsafeMutableRawPointer!, status: IOReturn) {
+        writeStatus = status
     }
 }
 private let rfDelegate = RFDelegate()
@@ -79,16 +85,29 @@ final class PrinterLink {
         throw BTError.connect(last)
     }
 
-    func send(_ data: Data) throws {
+    /// Send in chunks, one at a time. A synchronous write would block the whole app for good if the
+    /// printer stops reading (cover open, paper jam, hung firmware), so each chunk gets a deadline.
+    func send(_ data: Data, stallTimeout: TimeInterval = 20) throws {
         let mtu = max(Int(channel.getMTU()), 20)
         var off = 0
         while off < data.count {
             let end = min(off + mtu, data.count)
             var chunk = [UInt8](data.subdata(in: off..<end))
-            let w = channel.writeSync(&chunk, length: UInt16(chunk.count))
-            if w != kIOReturnSuccess { throw BTError.write(w) }
+            try write(&chunk, timeout: stallTimeout)
             off = end
         }
+    }
+
+    private func write(_ bytes: inout [UInt8], timeout: TimeInterval) throws {
+        writeStatus = nil
+        let w = channel.writeAsync(&bytes, length: UInt16(bytes.count), refcon: nil)
+        if w != kIOReturnSuccess { throw BTError.write(w) }
+        let deadline = Date().addingTimeInterval(timeout)
+        while writeStatus == nil {
+            if Date() > deadline { throw BTError.stalled }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.005))
+        }
+        if let st = writeStatus, st != kIOReturnSuccess { throw BTError.write(st) }
     }
 
     /// Delivery check. SPP has no print receipt, so after a job ask the printer for its status
@@ -98,8 +117,7 @@ final class PrinterLink {
     func confirmDelivery(timeout: TimeInterval = 8) throws -> UInt8 {
         rxBytes.removeAll()
         var q: [UInt8] = [0x10, 0x04, 0x01]
-        let w = channel.writeSync(&q, length: UInt16(q.count))
-        if w != kIOReturnSuccess { throw BTError.write(w) }
+        try write(&q, timeout: 10)
         let deadline = Date().addingTimeInterval(timeout)
         while rxBytes.isEmpty && Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
         guard let b = rxBytes.last else { throw BTError.noReply }

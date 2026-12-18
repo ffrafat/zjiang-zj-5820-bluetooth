@@ -68,6 +68,17 @@ final class Bridge: ObservableObject {
         tick()
     }
 
+    /// Feed to the start of the next label (TSPL `HOME`), for after a roll change. Prints nothing.
+    func alignToLabelStart(_ o: Options, widthMM: Double, heightMM: Double) {
+        let f = { (v: Double) in String(format: "%.1f", v) }
+        var job = "SIZE \(f(widthMM)) mm,\(f(heightMM)) mm\r\n"
+        job += o.media == "BlackMark" ? "BLINE \(o.gapMM) mm,0 mm\r\n" : "GAP \(o.gapMM) mm,0 mm\r\n"
+        job += "DIRECTION 1\r\nREFERENCE 0,0\r\nHOME\r\n"
+        Spool.add(Data(job.utf8), labels: 0, name: "find label start")
+        nextAttempt = .distantPast
+        tick()
+    }
+
     func cancelWaiting() {
         Spool.removeAll()
         log("waiting jobs cancelled")
@@ -119,7 +130,9 @@ final class Bridge: ObservableObject {
                 try link.send(data)
                 let status = try link.confirmDelivery()
                 log("printed \(job.labels) label(s) (\(job.name), printer confirmed, status 0x\(String(status, radix: 16)))")
-                lastEvent = "Printed \(job.labels) label\(job.labels == 1 ? "" : "s") at \(Date().formatted(date: .omitted, time: .shortened))"
+                lastEvent = job.labels == 0
+                    ? "Fed to the next label at \(Date().formatted(date: .omitted, time: .shortened))"
+                    : "Printed \(job.labels) label\(job.labels == 1 ? "" : "s") at \(Date().formatted(date: .omitted, time: .shortened))"
                 Spool.remove(job)
             } catch BTError.noReply {
                 log("sent \(job.name) but printer did not confirm; will resend in 15 s")
